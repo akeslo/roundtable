@@ -148,7 +148,7 @@ canvas {
   --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
 
   /* --- layout --- */
-  --dock-w: 400px;
+  --dock-w: 440px;
   /* The dock's *row*, which is what it occupies once the shell stacks at ≤900px. A token for the
      same reason as `--dock-w`: hiding the panel has to collapse whichever axis it is laid out on,
      and a rule that knows which one is a rule that goes stale when the layout changes. */
@@ -197,6 +197,51 @@ canvas {
   --shadow-3: 0 20px 50px oklch(0 0 0 / 0.55);
 }
 
+/*
+ * Neon: the office after hours as a synthwave poster. Same tokens as dark (it is a dark colour
+ * scheme), deep indigo ground, violet panels, hot magenta and electric cyan accents, and a soft
+ * glow on whatever has focus. Every text/ground pair clears WCAG 4.5:1 (ink-3 on panel-3 5.69,
+ * accent on panel-3 5.05).
+ */
+:root[data-theme='neon'] {
+  --bg: #0d0b1a;
+  --panel: #1a1433;
+  --panel-solid: #1a1433;
+  --panel-2: #231a44;
+  --panel-3: #2d2256;
+  --line: #3d2f6e;
+  --line-soft: #2e2352;
+  --stage-bg: #07060f;
+
+  --ink: #f4f0ff;
+  --ink-2: #c9bfe8;
+  --ink-3: #a99cd4;
+
+  --accent: #ff5cb4;
+  --accent-2: #28e7ff;
+  --accent-wash: #3a1640;
+  --ok: #5cf2a8;
+  --ok-wash: #12302a;
+  --ok-line: #1f5e48;
+  --err: #ff6b7d;
+  --err-wash: #3a1426;
+  --err-line: #6e2440;
+  --warn: #ffd166;
+  --warn-wash: #3a2e14;
+
+  --shadow-1: none;
+  --shadow-2: 0 6px 20px rgb(0 0 0 / 0.5), 0 0 14px rgb(255 92 180 / 0.12);
+  --shadow-3: 0 20px 50px rgb(0 0 0 / 0.6), 0 0 24px rgb(40 231 255 / 0.12);
+}
+:root[data-theme='neon'] :focus-visible {
+  box-shadow: 0 0 0 1px var(--accent-2), 0 0 12px rgb(40 231 255 / 0.55);
+}
+:root[data-theme='neon'] [aria-selected='true'],
+:root[data-theme='neon'] [aria-pressed='true'],
+:root[data-theme='neon'] .active {
+  box-shadow: 0 0 10px rgb(255 92 180 / 0.35);
+}
+
 html,
 body,
 #root {
@@ -209,13 +254,14 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   /* Scrollbars and form controls follow the theme; `theme.ts` writes the same value inline. */
   color-scheme: light;
 }
-:root[data-theme='dark'] body {
+:root[data-theme='dark'] body,
+:root[data-theme='neon'] body {
   color-scheme: dark;
 }
 
@@ -354,7 +400,7 @@ body {
   gap: 12px;
   padding: 0 12px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   min-width: 0;
 }
 .wordmark {
@@ -401,11 +447,11 @@ body {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 .stat .k {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--ink-3);
 }
@@ -418,7 +464,7 @@ body {
   padding: 3px 10px;
   border-radius: 20px;
   font-weight: 700;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   border: 1px solid var(--line);
   background: var(--panel-2);
@@ -475,7 +521,7 @@ body {
   background: var(--panel-2);
   color: var(--ink-2);
   font: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
   cursor: pointer;
   transition:
     background 0.14s var(--ease),
@@ -593,7 +639,7 @@ details.monologue summary:focus-visible,
   border-radius: var(--radius-sm);
   background: transparent;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-2);
   text-align: left;
   cursor: pointer;
@@ -629,7 +675,7 @@ details.monologue summary:focus-visible,
 .session-list .cwd {
   grid-column: 2 / -1;
   color: var(--ink-3);
-  font-size: 9px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -651,7 +697,7 @@ details.monologue summary:focus-visible,
 }
 .session-list .empty {
   padding: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -728,7 +774,7 @@ details.monologue summary:focus-visible,
   background: var(--panel-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   cursor: pointer;
   transition:
@@ -815,7 +861,7 @@ details.monologue summary:focus-visible,
   border-width: 0 1px 0 0;
   border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .stage.has-tabs > .rail {
   top: var(--strip-h);
@@ -824,7 +870,7 @@ details.monologue summary:focus-visible,
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--ink-3);
   padding: 0 4px 8px;
@@ -871,7 +917,7 @@ details.monologue summary:focus-visible,
 }
 .stage.roster-below .rail-hd {
   flex: none;
-  width: 70px;
+  width: 84px;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
@@ -889,7 +935,7 @@ details.monologue summary:focus-visible,
 }
 .stage.roster-below .rail-hd .rail-sub {
   order: 2;
-  font-size: 9.5px;
+  font-size: 12px;
 }
 .stage.roster-below .rail-hd .rail-sub::after {
   content: none;
@@ -998,7 +1044,7 @@ details.monologue summary:focus-visible,
 }
 .arow .sub {
   color: var(--ink-3);
-  font-size: 9.5px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1086,7 +1132,7 @@ details.monologue summary:focus-visible,
   background: transparent;
   color: var(--ink-3);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   cursor: pointer;
   transition:
@@ -1101,7 +1147,7 @@ details.monologue summary:focus-visible,
   border-bottom-color: var(--accent-2);
 }
 .tab .n {
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -1118,7 +1164,7 @@ details.monologue summary:focus-visible,
   border-top: 1px solid var(--line);
   padding: 7px 12px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   letter-spacing: 0.05em;
   display: flex;
@@ -1161,7 +1207,7 @@ details.monologue summary:focus-visible,
   background: var(--panel-2);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .search::placeholder {
   color: var(--ink-3);
@@ -1183,7 +1229,7 @@ details.monologue summary:focus-visible,
   background: var(--panel-2);
   color: var(--ink-3);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   cursor: pointer;
   transition:
@@ -1213,7 +1259,7 @@ details.monologue summary:focus-visible,
 .empty-note {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   padding: 18px 8px;
   letter-spacing: 0.06em;
@@ -1233,7 +1279,7 @@ details.monologue summary:focus-visible,
   border-radius: var(--radius-sm);
   background: var(--warn-wash);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -1258,7 +1304,7 @@ details.monologue summary:focus-visible,
   padding: 20px 16px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.75;
   color: var(--ink-3);
 }
@@ -1266,7 +1312,7 @@ details.monologue summary:focus-visible,
   display: block;
   margin-bottom: 7px;
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 .nothing p {
@@ -1299,7 +1345,8 @@ details.monologue summary:focus-visible,
 .chat-top.under {
   box-shadow: 0 7px 12px -9px oklch(0.2 0.02 70 / 0.38);
 }
-:root[data-theme='dark'] .chat-top.under {
+:root[data-theme='dark'] .chat-top.under,
+:root[data-theme='neon'] .chat-top.under {
   box-shadow: 0 7px 12px -8px oklch(0 0 0 / 0.7);
 }
 .chat-head {
@@ -1315,7 +1362,7 @@ details.monologue summary:focus-visible,
   border-radius: 3px;
   background: var(--panel-3);
   color: var(--ink-2);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -1324,7 +1371,7 @@ details.monologue summary:focus-visible,
    two lines of this column hold. */
 .chat-brief {
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--ink);
   display: -webkit-box;
@@ -1398,7 +1445,7 @@ details.monologue summary:focus-visible,
   align-items: baseline;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .msg-head .who {
   font-weight: 700;
@@ -1408,14 +1455,14 @@ details.monologue summary:focus-visible,
 }
 .msg-head .model {
   color: var(--ink-3);
-  font-size: 9.5px;
+  font-size: 12px;
   flex: none;
 }
 .msg-head time {
   margin-left: auto;
   flex: none;
   color: var(--ink-3);
-  font-size: 9.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 /* On the selected agent's accent wash `--ink-3` measured 3.96:1 at night (axe), the same shortfall
@@ -1431,7 +1478,7 @@ details.monologue summary:focus-visible,
 }
 .msg-body {
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -1444,7 +1491,7 @@ details.monologue summary:focus-visible,
 }
 .msg-body code {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   background: var(--panel-3);
   border-radius: 3px;
   padding: 0 3px;
@@ -1466,7 +1513,7 @@ details.monologue summary:focus-visible,
 .msg-sys {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   padding: 6px 0;
   letter-spacing: 0.06em;
@@ -1487,7 +1534,7 @@ details.monologue summary:focus-visible,
   text-align: left;
   letter-spacing: 0.02em;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .sys-glyph {
@@ -1500,7 +1547,7 @@ details.monologue summary:focus-visible,
 }
 .sys-line time,
 .sys-sum time {
-  font-size: 9px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
 }
@@ -1519,7 +1566,7 @@ details.monologue summary:focus-visible,
   padding: 5px 0;
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--ink-2);
   text-align: left;
@@ -1600,7 +1647,7 @@ details.monologue summary:focus-visible,
 }
 .chip {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   padding: 2px 6px;
   border-radius: 4px;
   border: 1px solid var(--line);
@@ -1659,7 +1706,7 @@ details.monologue {
 }
 details.monologue summary {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   cursor: pointer;
   list-style: none;
@@ -1684,7 +1731,7 @@ details.monologue[open] summary::before {
   background: var(--panel-2);
   border-radius: 0 5px 5px 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.65;
   color: var(--ink-2);
   white-space: pre-wrap;
@@ -1710,7 +1757,7 @@ details.monologue[open] summary::before {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .acard-head b {
   overflow: hidden;
@@ -1724,7 +1771,7 @@ details.monologue[open] summary::before {
   gap: 6px;
   flex: none;
   color: var(--ink-3);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 .kv {
   display: grid;
@@ -1732,7 +1779,7 @@ details.monologue[open] summary::before {
   gap: 3px 10px;
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 .kv dt {
@@ -1756,7 +1803,7 @@ details.monologue[open] summary::before {
   padding: 3px 4px;
   border-radius: 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 .trow:hover {
@@ -1806,7 +1853,7 @@ details.monologue[open] summary::before {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-2);
   padding: 2px 0;
 }
@@ -1833,7 +1880,7 @@ details.monologue[open] summary::before {
 
 .section-hd {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--ink-3);
   margin: 10px 0 5px;
@@ -1854,7 +1901,7 @@ details.monologue[open] summary::before {
   overflow-y: auto;
   padding: 10px 12px 12px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   box-shadow: var(--shadow-3);
   animation: pop-in 0.16s var(--ease);
 }
@@ -1865,7 +1912,7 @@ details.monologue[open] summary::before {
 }
 .inspector h3 {
   margin: 0 16px 2px 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -1899,7 +1946,7 @@ details.monologue[open] summary::before {
   max-height: calc(100% - 38px);
   padding: 2px 14px 14px;
   border-radius: 12px 12px var(--radius) var(--radius);
-  font-size: 10.5px;
+  font-size: 12px;
   animation: sheet-in 0.22s var(--ease);
 }
 .inspector.sheet .sheet-grab {
@@ -1924,7 +1971,7 @@ details.monologue[open] summary::before {
   justify-content: center;
 }
 .inspector.sheet h3 {
-  font-size: 12px;
+  font-size: 13px;
   margin-right: 40px;
 }
 @keyframes sheet-in {
@@ -1959,7 +2006,7 @@ details.monologue[open] summary::before {
   border-radius: var(--radius);
   background: var(--panel-solid);
   box-shadow: var(--shadow-3);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   animation: guide-in 0.42s var(--ease) 0.6s both;
 }
@@ -1971,7 +2018,7 @@ details.monologue[open] summary::before {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--ink-3);
 }
@@ -1984,7 +2031,7 @@ details.monologue[open] summary::before {
   height: 22px;
   border-radius: var(--radius-sm);
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: 12px;
   transition:
     background 0.14s var(--ease),
     color 0.14s var(--ease);
@@ -2001,7 +2048,7 @@ details.monologue[open] summary::before {
 .guide-lede {
   margin: 3px 0 10px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 .guide-list {
@@ -2056,7 +2103,7 @@ details.monologue[open] summary::before {
   .guide {
     width: 440px;
     padding: 9px 12px 10px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.3;
   }
   .guide-lede,
@@ -2077,7 +2124,7 @@ details.monologue[open] summary::before {
   .guide-short {
     display: block;
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.25;
     text-align: center;
     color: var(--ink-2);
@@ -2115,7 +2162,7 @@ details.monologue[open] summary::before {
   gap: 14px;
   padding: 8px 14px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
   min-width: 0;
 }
@@ -2128,7 +2175,7 @@ details.monologue[open] summary::before {
 }
 .tl-side b {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -2182,7 +2229,7 @@ details.monologue[open] summary::before {
   background: var(--panel-solid);
   box-shadow: var(--shadow-2);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   white-space: nowrap;
   animation: fade-in 0.1s var(--ease);
@@ -2338,7 +2385,7 @@ details.monologue[open] summary::before {
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 15px;
 }
 .palette input:focus {
   outline: none;
@@ -2365,7 +2412,7 @@ details.monologue[open] summary::before {
   padding: 7px 9px;
   border-radius: var(--radius-sm);
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 .palette li[aria-selected='true'],
@@ -2379,7 +2426,7 @@ details.monologue[open] summary::before {
 .palette .hint {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   color: var(--ink-3);
   flex: none;
 }
@@ -2403,7 +2450,7 @@ details.monologue[open] summary::before {
   gap: 8px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--ink);
 }
@@ -2421,11 +2468,11 @@ details.monologue[open] summary::before {
   gap: 8px;
   margin: 2px 0 6px;
   color: var(--ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .help-body h3 {
   margin: 12px 0 4px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: var(--ink-3);
   font-weight: 700;
@@ -2441,19 +2488,19 @@ details.monologue[open] summary::before {
 }
 .help-row dt {
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .help-row dd {
   margin: 0;
   color: var(--ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .help-ft {
   padding: 8px 14px;
   border-top: 1px solid var(--line);
   color: var(--ink-3);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 /* One column when the two would squeeze each other into slivers. */
 @media (max-width: 560px) {
@@ -2465,7 +2512,7 @@ details.monologue[open] summary::before {
 
 kbd {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 4px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
@@ -2497,14 +2544,16 @@ kbd {
 :root .agent-ink {
   color: color-mix(in oklch, var(--agent, var(--ink)) 82%, var(--ink));
 }
-:root[data-theme='dark'] .agent-ink {
+:root[data-theme='dark'] .agent-ink,
+:root[data-theme='neon'] .agent-ink {
   color: color-mix(in oklch, var(--agent, var(--ink)) 34%, var(--ink));
 }
 @supports (color: oklch(from red l c h)) {
   :root .agent-ink {
     color: oklch(from var(--agent, var(--ink)) min(l, 0.47) c h);
   }
-  :root[data-theme='dark'] .agent-ink {
+  :root[data-theme='dark'] .agent-ink,
+  :root[data-theme='neon'] .agent-ink {
     color: oklch(from var(--agent, var(--ink)) max(l, 0.8) c h);
   }
 }
@@ -2801,7 +2850,7 @@ kbd {
     width: auto;
     max-width: none;
     padding: 9px 11px 10px;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.3;
   }
   /*

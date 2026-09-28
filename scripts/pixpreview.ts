@@ -129,10 +129,10 @@ export function upscale(src: Uint8ClampedArray, w: number, h: number, n: number)
   return out;
 }
 
-export function save(name: string, ctx: SoftCtx, zoom = 3): string {
-  mkdirSync(OUT_DIR, { recursive: true });
+export function save(name: string, ctx: SoftCtx, zoom = 3, dir: string = OUT_DIR): string {
+  mkdirSync(dir, { recursive: true });
   const px = upscale(ctx.data, ctx.width, ctx.height, zoom);
-  const file = resolvePath(OUT_DIR, `${name}.png`);
+  const file = resolvePath(dir, `${name}.png`);
   writeFileSync(file, encodePng(ctx.width * zoom, ctx.height * zoom, px));
   return file;
 }

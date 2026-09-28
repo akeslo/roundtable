@@ -9,3 +9,4 @@ playwright-report
 
 # Local working files: promo scripts, measurements, smoke output. Never part of the package.
 scratchpad/
+.previews/

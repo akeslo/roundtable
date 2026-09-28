@@ -9,7 +9,8 @@
  */
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { paintRoom } from './roomCast';
 
 const SHOTS: readonly { name: string; night: number; seconds: number }[] = [
@@ -26,7 +27,7 @@ for (const s of SHOTS) {
     .slice(0, 16);
 }
 
-const file = join(__dirname, '..', 'tests', 'room.baseline.json');
+const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'tests', 'room.baseline.json');
 writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`blessed -> ${file}`);
 for (const [name, hash] of Object.entries(out)) console.log(`  ${name} ${hash}`);

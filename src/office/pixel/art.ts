@@ -84,6 +84,15 @@ export const PAL = {
   // paper
   pap: '#efe7d4',
   pa2: '#d6cdb8',
+
+  // after hours — the synthwave accents the shell uses, for the neon dial and nothing else
+  neo: '#ff3ea5', // magenta tube
+  ne2: '#ff9bd0', // magenta tube's hot core
+  nec: '#28e7ff', // cyan tube
+  nc2: '#b8f7ff', // cyan tube's hot core
+  ngd: '#0d0b1a', // the ground everything sinks to
+  npu: '#3b1763', // city sky, high
+  npk: '#a8307e', // city sky, at the horizon
 } as const;
 
 export type PalKey = keyof typeof PAL;
@@ -424,6 +433,42 @@ export function drawText(
 }
 
 export const FONT_HEIGHT = GLYPH_H;
+
+/**
+ * `drawText` with every glyph pixel drawn as a `scale` x `scale` block — for the one place the room
+ * writes something meant to be read from across it (the neon sign). Same glyph table, so a scaled
+ * word cannot disagree with a small one about what an R looks like.
+ */
+export function drawTextScaled(
+  ctx: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  scale: number,
+  color: string,
+  alpha = 1,
+): void {
+  const k = Math.max(1, Math.round(scale));
+  const prev = ctx.globalAlpha;
+  if (alpha !== 1) ctx.globalAlpha = prev * alpha;
+  ctx.fillStyle = color;
+  let px = x;
+  for (const raw of s.toUpperCase()) {
+    if (raw === ' ') {
+      px += SPACE_ADV * k;
+      continue;
+    }
+    const bits = FONT_SRC[raw];
+    if (bits) {
+      for (let i = 0; i < bits.length; i++) {
+        if (bits[i] !== '#') continue;
+        ctx.fillRect(px + (i % GLYPH_W) * k, y + Math.floor(i / GLYPH_W) * k, k, k);
+      }
+    }
+    px += (GLYPH_W + 1) * k;
+  }
+  ctx.globalAlpha = prev;
+}
 
 /**
  * Text with a one-pixel dark halo. Over a busy floor a bare label is unreadable; an outline is

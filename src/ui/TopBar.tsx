@@ -23,6 +23,7 @@ const THEME_LABEL: Record<ThemeApi['choice'], { glyph: string; word: string }> =
   auto: { glyph: '◐', word: 'auto' },
   day: { glyph: '☀', word: 'day' },
   night: { glyph: '☾', word: 'night' },
+  neon: { glyph: '✦', word: 'neon' },
 };
 
 export type TopBarProps = {

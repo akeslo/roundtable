@@ -484,6 +484,7 @@ export default function App() {
       { id: 'theme', label: `Theme: ${theme.choice} → next`, hint: 'T', run: theme.cycle },
       { id: 'theme-day', label: 'Theme: day', run: () => theme.set('day') },
       { id: 'theme-night', label: 'Theme: night', run: () => theme.set('night') },
+      { id: 'theme-neon', label: 'Theme: neon', run: () => theme.set('neon') },
       { id: 'theme-auto', label: 'Theme: follow the system', run: () => theme.set('auto') },
       { id: 'help', label: 'Help: what am I looking at', hint: '?', run: () => setHelpOpen(true) },
       { id: 'guide', label: 'Help: show the room guide again', run: showGuide },
@@ -686,6 +687,7 @@ export default function App() {
           // The room re-lights itself rather than swapping a stylesheet: the same office after
           // hours, lit by its desk lamps instead of by its windows.
           night={theme.resolved === 'dark' ? 1 : 0}
+          neon={theme.choice === 'neon' ? 1 : 0}
           cost={state.cost}
           // Clicking the activity strip scrubs the *room*, not only the feed. The office is
           // deterministic by construction, so seeking rebuilds the moment rather than approximating

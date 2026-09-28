@@ -21,6 +21,7 @@
  */
 import { FONT_HEIGHT, PAL, PIX, drawText, pool, rect, textWidth } from './art';
 import type { PreviewItem } from './preview';
+import { drawSkyline } from './decor';
 
 // ---------------------------------------------------------------- geometry
 
@@ -551,6 +552,7 @@ export function drawWindow(
   yBase: number,
   night: number,
   t: number,
+  neon = 0,
 ): void {
   const n = clamp01(night);
   const x0 = Math.round(cx) - 17;
@@ -611,6 +613,9 @@ export function drawWindow(
     clipped(ctx, pane, mx + 1, my - 2, 1, 1, PAL.pa2, n);
   }
 
+  // The city across the street, one continuous skyline read through every window.
+  drawSkyline(ctx, pane, Math.round(cx), n, neon, t);
+
   // A stepped glare across the glass — three short bars, the pixel-art way of saying "this is a
   // sheet of glass and not a hole in the wall".
   for (let i = 0; i < 3; i++) {
@@ -632,6 +637,66 @@ export function drawWindow(
   rect(ctx, x0 - 1, y0 + 27, 36, 1, PAL.gry);
   rect(ctx, x0 - 1, y0 + 28, 36, 1, PAL.out);
   rect(ctx, x0, y0 + 29, 34, 1, PAL.shd, 0.45);
+}
+
+/**
+ * The after-hours city repainted over a window's glass, after the grade, so the neon sky is not
+ * dimmed by the night wash. Clipped to the four panes around the mullion cross, so the frame the
+ * normal pass drew stays in front of it.
+ */
+export function drawWindowNeon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  yBase: number,
+  neon: number,
+  t: number,
+): void {
+  const ne = clamp01(neon);
+  if (ne <= 0.01) return;
+  const x0 = Math.round(cx) - 17;
+  const y0 = Math.round(yBase) - (WINDOW.h - 1);
+  const quads: Box[] = [
+    { x0: x0 + 4, y0: y0 + 4, x1: x0 + 16, y1: y0 + 11 },
+    { x0: x0 + 18, y0: y0 + 4, x1: x0 + 30, y1: y0 + 11 },
+    { x0: x0 + 4, y0: y0 + 13, x1: x0 + 16, y1: y0 + 22 },
+    { x0: x0 + 18, y0: y0 + 13, x1: x0 + 30, y1: y0 + 22 },
+  ];
+  const full: Box = { x0: x0 + 4, y0: y0 + 4, x1: x0 + 30, y1: y0 + 22 };
+  for (const q of quads) {
+    // Draw the whole-pane picture, clipped to this quadrant, so the four agree at their seams.
+    drawSkylineIn(ctx, full, q, Math.round(cx), ne, t);
+  }
+}
+
+/** `drawSkyline`'s neon layer for a pane, but only where it falls inside `clip`. */
+function drawSkylineIn(
+  ctx: CanvasRenderingContext2D,
+  pane: Box,
+  clip: Box,
+  worldX: number,
+  neon: number,
+  t: number,
+): void {
+  // A proxy context whose fillRect is intersected with `clip` — the canvas subset has no clip region.
+  const proxy = new Proxy(ctx, {
+    get(target, prop) {
+      if (prop === 'fillRect') {
+        return (x: number, y: number, w: number, h: number) => {
+          const ax = Math.max(clip.x0, x);
+          const ay = Math.max(clip.y0, y);
+          const bx = Math.min(clip.x1, x + w);
+          const by = Math.min(clip.y1, y + h);
+          if (bx > ax && by > ay) target.fillRect(ax, ay, bx - ax, by - ay);
+        };
+      }
+      const v = Reflect.get(target, prop, target);
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+    set(target, prop, value) {
+      return Reflect.set(target, prop, value, target);
+    },
+  });
+  drawSkyline(proxy, pane, worldX, 1, neon, t, true);
 }
 
 // ---------------------------------------------------------------- door

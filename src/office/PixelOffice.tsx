@@ -626,6 +626,11 @@ export type PixelOfficeProps = {
   insetLeft?: number;
   /** 0 by day, 1 after hours. The room re-lights itself rather than swapping a stylesheet. */
   night: number;
+  /**
+   * 0..1, how far the room has gone synthwave after hours — neon sign lit, strip lighting, a
+   * purple city. A dial like `night`, and only meaningful alongside it. Absent is 0.
+   */
+  neon?: number;
   /** Estimated USD spent so far, for the whiteboard's bar. */
   cost?: number;
   /**
@@ -658,6 +663,7 @@ export const PixelOffice = memo(function PixelOffice({
   onSelect,
   insetLeft = 0,
   night,
+  neon = 0,
   cost,
   replayAt = null,
   onOpenSession,
@@ -818,11 +824,11 @@ export const PixelOffice = memo(function PixelOffice({
   const spend = Math.min(1, Math.max(0, (cost ?? 0) / SPEND_FULL_USD));
 
   const live = useRef({
-    agents, task, turns, selected, kin, spend, insetLeft, night, replayAt,
+    agents, task, turns, selected, kin, spend, insetLeft, night, neon, replayAt,
     offsite: room.offsite, follow, hover,
   });
   live.current = {
-    agents, task, turns, selected, kin, spend, insetLeft, night, replayAt,
+    agents, task, turns, selected, kin, spend, insetLeft, night, neon, replayAt,
     offsite: room.offsite, follow, hover,
   };
   const sync = useRef(office.sync);
@@ -1053,6 +1059,7 @@ export const PixelOffice = memo(function PixelOffice({
         kin: cur.kin,
         ghosts,
         night: cur.night,
+        neon: cur.neon,
         spend: cur.spend,
         // The canvas freezes its own decoration for a viewer who asked for reduced motion. The
         // simulation keeps its slowed tick either way: where somebody is standing is information.
@@ -1402,7 +1409,7 @@ export const PixelOffice = memo(function PixelOffice({
   // repaint rather than waiting out the step. A no-op otherwise: the loop draws every frame.
   useEffect(() => {
     redraw.current?.();
-  }, [hover, follow, selected, framedUi, zoom, insetLeft, night, replayAt, cast]);
+  }, [hover, follow, selected, framedUi, zoom, insetLeft, night, neon, replayAt, cast]);
 
   // ----------------------------------------------------------------- controls
 

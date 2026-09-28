@@ -11,13 +11,14 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeChoice = 'day' | 'night' | 'auto';
+export type ThemeChoice = 'day' | 'night' | 'neon' | 'auto';
 export type Resolved = 'light' | 'dark';
 
 const KEY = 'roundtable.theme';
-const ORDER: readonly ThemeChoice[] = ['auto', 'day', 'night'];
+const ORDER: readonly ThemeChoice[] = ['auto', 'day', 'night', 'neon'];
+export const THEME_ORDER = ORDER;
 
-const isChoice = (v: unknown): v is ThemeChoice => v === 'day' || v === 'night' || v === 'auto';
+const isChoice = (v: unknown): v is ThemeChoice => v === 'day' || v === 'night' || v === 'neon' || v === 'auto';
 
 function stored(): ThemeChoice {
   try {
@@ -32,13 +33,17 @@ const systemDark = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 
 export const resolve = (choice: ThemeChoice, dark: boolean): Resolved =>
-  choice === 'auto' ? (dark ? 'dark' : 'light') : choice === 'night' ? 'dark' : 'light';
+  choice === 'auto' ? (dark ? 'dark' : 'light') : choice === 'night' || choice === 'neon' ? 'dark' : 'light';
+
+/** The `data-theme` value: neon is its own palette, but still a dark colour scheme. */
+export const themeAttr = (choice: ThemeChoice, resolved: Resolved): string =>
+  choice === 'neon' ? 'neon' : resolved;
 
 export type ThemeApi = {
   choice: ThemeChoice;
   resolved: Resolved;
   set: (choice: ThemeChoice) => void;
-  /** Steps auto → day → night → auto, for the toolbar button and the keyboard shortcut. */
+  /** Steps auto → day → night → neon → auto, for the toolbar button and the keyboard shortcut. */
   cycle: () => void;
 };
 
@@ -60,11 +65,11 @@ export function useTheme(): ThemeApi {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = resolved;
+    root.dataset.theme = themeAttr(choice, resolved);
     // Tells the browser which scrollbar and form-control palette to draw, so the built-in chrome
     // does not stay light against a night office.
     root.style.colorScheme = resolved;
-  }, [resolved]);
+  }, [choice, resolved]);
 
   const set = useCallback((next: ThemeChoice): void => {
     setChoice(next);
