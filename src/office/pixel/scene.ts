@@ -46,6 +46,7 @@ import * as JU from './juice';
 import * as FUR from './furniture';
 import * as PR from './props';
 import * as DEC from './decor';
+import * as AR from './arena';
 
 /** Scene basis to canvas pixels. Exactly 0.3, and exactly 480x270 out of 1600x900. */
 export const S = PIX.w / SCENE.w;
@@ -656,68 +657,86 @@ export class Scene {
     const night = this.night;
     const neonIn = Number.isFinite(input.neon) ? Math.max(0, Math.min(1, input.neon ?? 0)) : 0;
     this.neon += (neonIn - this.neon) * (input.still ? 1 : Math.min(1, dt / 600));
-    const neon = this.neon < 0.002 ? 0 : this.neon;
+    const neon = this.neon < 0.002 ? 0 : this.neon > 0.995 ? 1 : this.neon;
     const t = this.t;
     this.screens = [];
 
     this.step(input, dt);
     this.doorOpen = input.still ? 0 : Math.max(0, this.doorOpen - dt / 900);
 
-    // --- the shell ------------------------------------------------------------------
-    ENV.drawWall(ctx, night, t);
-    ENV.drawFloor(ctx, night);
+    // The office and the arena are two rooms crossfaded by `neon`: the office is painted under
+    // the arena's backdrop, and each room's furniture fades against the other's. At neon 0 none
+    // of the arena code runs, so the day/night office is exactly the office it always was.
+    const officeA = 1 - neon;
+    if (officeA > 0) {
+      // --- the shell ------------------------------------------------------------------
+      ENV.drawWall(ctx, night, t);
+      ENV.drawFloor(ctx, night);
 
-    for (const x of WALL_FIXTURES.windows) ENV.drawWindow(ctx, x, WALL_FIXTURES.windowBase, night, t, neon);
-    ENV.drawVent(ctx, WALL_FIXTURES.vent.x, WALL_FIXTURES.vent.y);
-    paintFixture(ctx, 'whiteboard', input);
-    for (const a of WALL_FIXTURES.art) ENV.drawWallArt(ctx, a.x, a.y, a.variant);
-    // Same `sway` the floor plants use, so everything growing in this room stands in the same air.
-    for (const p of WALL_FIXTURES.hanging) {
-      PR.drawHangingPlant(ctx, p.x, p.yTop, FX.sway(t, p.seed));
-    }
-    ENV.drawClock(ctx, WALL_FIXTURES.clock.x, WALL_FIXTURES.clock.y, clockTurn(input.clockMs));
-    DEC.drawNeonSign(ctx, WALL_FIXTURES.sign.x, WALL_FIXTURES.sign.y);
-    for (const x of WALL_FIXTURES.lamps) ENV.drawCeilingLamp(ctx, x, 9, night);
-    ENV.drawDoor(ctx, sx(WAYPOINTS.door.x), FLOOR_Y + 1, this.doorOpen);
+      for (const x of WALL_FIXTURES.windows) ENV.drawWindow(ctx, x, WALL_FIXTURES.windowBase, night, t, neon);
+      ENV.drawVent(ctx, WALL_FIXTURES.vent.x, WALL_FIXTURES.vent.y);
+      paintFixture(ctx, 'whiteboard', input);
+      for (const a of WALL_FIXTURES.art) ENV.drawWallArt(ctx, a.x, a.y, a.variant);
+      // Same `sway` the floor plants use, so everything growing in this room stands in the same air.
+      for (const p of WALL_FIXTURES.hanging) {
+        PR.drawHangingPlant(ctx, p.x, p.yTop, FX.sway(t, p.seed));
+      }
+      ENV.drawClock(ctx, WALL_FIXTURES.clock.x, WALL_FIXTURES.clock.y, clockTurn(input.clockMs));
+      DEC.drawNeonSign(ctx, WALL_FIXTURES.sign.x, WALL_FIXTURES.sign.y);
+      for (const x of WALL_FIXTURES.lamps) ENV.drawCeilingLamp(ctx, x, 9, night);
+      ENV.drawDoor(ctx, sx(WAYPOINTS.door.x), FLOOR_Y + 1, this.doorOpen);
 
-    // --- light on the floor, under everything that stands on it ---------------------
-    // Daylight wedges by day, lamp pools by night; both are on at dusk, which is the good hour.
-    const dayLight = 1 - night;
-    for (const x of WALL_FIXTURES.windows) {
-      if (dayLight <= 0.02) continue;
-      FX.lightShaft(ctx, x, FLOOR_Y, FLOOR_Y + 78, 30, 56, PAL.day, 0.3 * dayLight);
+      // --- light on the floor, under everything that stands on it ---------------------
+      // Daylight wedges by day, lamp pools by night; both are on at dusk, which is the good hour.
+      const dayLight = 1 - night;
+      for (const x of WALL_FIXTURES.windows) {
+        if (dayLight <= 0.02) continue;
+        FX.lightShaft(ctx, x, FLOOR_Y, FLOOR_Y + 78, 30, 56, PAL.day, 0.3 * dayLight);
+      }
+      for (const x of WALL_FIXTURES.lamps) {
+        if (night <= 0.02) continue;
+        pool(ctx, x, FLOOR_Y + 30, 54, 26, PAL.lmp, 0.2 * night);
+      }
+      // The rug's centre, in canvas pixels. It used to be written as `sx(305)`, which scaled a
+      // number that was already scaled and parked the rug under the pod desks instead of under the
+      // table it belongs to — the two coordinate systems look identical until one of them is wrong.
+      ENV.drawRug(ctx, RUG_CENTRE.x, RUG_CENTRE.y);
+      DEC.drawLoungeRug(ctx, LOUNGE_RUG.x, LOUNGE_RUG.y, LOUNGE_RUG.w, LOUNGE_RUG.h);
     }
-    for (const x of WALL_FIXTURES.lamps) {
-      if (night <= 0.02) continue;
-      pool(ctx, x, FLOOR_Y + 30, 54, 26, PAL.lmp, 0.2 * night);
-    }
-    // The rug's centre, in canvas pixels. It used to be written as `sx(305)`, which scaled a
-    // number that was already scaled and parked the rug under the pod desks instead of under the
-    // table it belongs to — the two coordinate systems look identical until one of them is wrong.
-    ENV.drawRug(ctx, RUG_CENTRE.x, RUG_CENTRE.y);
-    DEC.drawLoungeRug(ctx, LOUNGE_RUG.x, LOUNGE_RUG.y, LOUNGE_RUG.w, LOUNGE_RUG.h);
+    if (neon > 0) fade(ctx, neon, () => this.arenaBackdrop(ctx, input, t));
 
     // --- everything that stands on the floor, sorted by the row it stands on --------
     const layers: Layered[] = [];
-    this.dressRoom(ctx, layers, input, night, t);
-    this.workstations(ctx, layers, input, night, t);
-    this.people(ctx, layers, input, t);
+    const office: Layered[] = [];
+    this.dressRoom(ctx, office, input, night, t);
+    this.workstations(ctx, office, input, night, t);
+    if (officeA >= 1) layers.push(...office);
+    else if (officeA > 0) for (const l of office) layers.push({ y: l.y, draw: () => fade(ctx, officeA, l.draw) });
+    if (neon > 0) this.arenaStations(ctx, layers, input, t, neon);
+    this.people(ctx, layers, input, t, neon);
     layers.sort((a, b) => a.y - b.y);
     for (const l of layers) l.draw();
 
     // --- the air --------------------------------------------------------------------
-    FX.steam(ctx, KITCHEN.machine.x + 2, KITCHEN.machine.y - 15, t, 7, 0.9);
-    for (let i = 0; i < WALL_FIXTURES.windows.length; i++) {
-      if (dayLight <= 0.05) break;
-      const x = WALL_FIXTURES.windows[i];
-      FX.dust(ctx, x - 22, FLOOR_Y, 44, 62, t, 9, 0.3 * dayLight);
+    if (officeA > 0) {
+      fade(ctx, officeA, () => {
+        FX.steam(ctx, KITCHEN.machine.x + 2, KITCHEN.machine.y - 15, t, 7, 0.9);
+        const dayLight = 1 - night;
+        for (let i = 0; i < WALL_FIXTURES.windows.length; i++) {
+          if (dayLight <= 0.05) break;
+          const x = WALL_FIXTURES.windows[i];
+          FX.dust(ctx, x - 22, FLOOR_Y, 44, 62, t, 9, 0.3 * dayLight);
+        }
+      });
     }
 
     // --- grade, then the lights the dark does not dim ---------------------------------
     // Before the labels and bubbles rather than after them: a name has to stay readable after
     // hours, and a neon tube painted over a speech bubble reads as a rendering fault.
-    FX.nightGrade(ctx, night);
-    this.afterHours(ctx, night, neon, t);
+    // The arena is its own light: the night grade and the office's after-hours glow belong to
+    // the office and fade with it.
+    FX.nightGrade(ctx, neon > 0 ? night * officeA : night);
+    if (officeA > 0) fade(ctx, officeA, () => this.afterHours(ctx, night, neon, t));
 
     // --- who asked whom -------------------------------------------------------------
     // Above the floor and below the labels: a spawn edge is about the room, so it belongs over
@@ -747,6 +766,9 @@ export class Scene {
    */
   paintCeiling(ctx: CanvasRenderingContext2D): void {
     ENV.drawCeiling(ctx, this.night, WALL_FIXTURES.lamps);
+    // The arena's sky carries on up into the headroom, sun dome and all.
+    const neon = this.neon < 0.002 ? 0 : this.neon > 0.995 ? 1 : this.neon;
+    if (neon > 0) fade(ctx, neon, () => AR.drawSky(ctx, -ENV.CEILING_H, ENV.CEILING_H, this.t));
     FX.vignetteEdge(ctx, PIX.w, ENV.CEILING_H, VIGNETTE);
   }
 
@@ -755,6 +777,62 @@ export class Scene {
    * `neon`), plus the few lights that are on at any hour after dark — the rack's LEDs, the arcade's
    * attract screen, the vending machine's glass. By day none of this draws.
    */
+  /** The arena's sky, floor, marquee, mission screen and portal — everything behind the floor layer. */
+  private arenaBackdrop(ctx: CanvasRenderingContext2D, input: SceneInput, t: number): void {
+    AR.drawSky(ctx, 0, AR.HORIZON + 1, t);
+    AR.drawFloor(ctx, t);
+    const board = boardOf(input);
+    // Hung over the left-hand range rather than where the whiteboard was, so the sun stays clear.
+    const wb = fixtureBox('whiteboard');
+    AR.drawMission(ctx, 92, wb.y + wb.h - 1, wb.w, wb.h, board.lines, board.more === true,
+      { live: board.live ?? 0, done: board.done ?? 0 }, t);
+    AR.drawMarquee(ctx, WALL_FIXTURES.sign.x, 8, t);
+    AR.drawPortal(ctx, Math.round(sx(WAYPOINTS.door.x)), FLOOR_Y + 1, t, this.doorOpen);
+    const { cx, yBase } = FIXTURES.roundtable;
+    AR.drawArenaRing(ctx, cx, yBase - 10, t);
+  }
+
+  /** The arena's furniture: a station on every desk anchor, the holo platform, two cabinets. */
+  private arenaStations(
+    ctx: CanvasRenderingContext2D,
+    layers: Layered[],
+    input: SceneInput,
+    t: number,
+    alpha: number,
+  ): void {
+    const push = (y: number, draw: () => void): void => {
+      layers.push({ y, draw: () => fade(ctx, alpha, draw) });
+    };
+    const byDesk = new Map<number, ActorState>();
+    for (const a of input.actors) byDesk.set(a.deskIndex, a);
+    for (const deskIndex of desksFor(this.highWater)) {
+      const a = byDesk.get(deskIndex);
+      const manager = deskIndex === MANAGER_DESK_INDEX;
+      const seat = manager ? WAYPOINTS.managerSeat : podSeat(deskIndex);
+      const cx = Math.round(sx(seat.x));
+      const base = Math.round(sy(seat.y)) - DESK_ABOVE_SEAT;
+      const w = manager ? FUR.DESK.manager.w : FUR.DESK.pod.w;
+      const agent = a ? input.agents[a.id] : undefined;
+      const lit = a !== undefined && a.done !== true;
+      const state: AR.StationState = {
+        tint: agent?.look.tint ?? PAL.acc,
+        lit,
+        working: lit && a!.pose === 'sit' && a!.busy > 0,
+        errored: agent?.errored === true,
+        seed: a ? (this.mem.get(a.id)?.seed ?? hash(a.id)) % 97 : deskIndex,
+      };
+      push(base, () => {
+        AR.drawStation(ctx, cx, base, w, manager, state, t);
+        // Nobody in the seat: the pod stands empty in front of the station.
+        if (!a || a.pose !== 'sit') AR.drawPodSeat(ctx, cx, base + 4 + 14, state.lit ? state.tint : '#5a4a8a', true);
+      });
+    }
+    const { cx, yBase } = FIXTURES.roundtable;
+    push(yBase - 1, () => AR.drawPlatform(ctx, cx, yBase, t));
+    push(PROPS.arcade.y, () => DEC.drawArcade(ctx, PROPS.arcade.x, PROPS.arcade.y, t));
+    push(PROPS.vending.y, () => DEC.drawArcade(ctx, PROPS.vending.x, PROPS.vending.y, t + 900));
+  }
+
   private afterHours(ctx: CanvasRenderingContext2D, night: number, neon: number, t: number): void {
     const dark = Math.max(night, neon);
     if (dark <= 0.01) return;
@@ -1212,6 +1290,7 @@ export class Scene {
     layers: Layered[],
     input: SceneInput,
     t: number,
+    neon = 0,
   ): void {
     this.boxes.clear();
     // Whoever is speaking right now, for the head-turn. One glance target for the whole room: two
@@ -1279,7 +1358,13 @@ export class Scene {
           // shoulders over a chair back — drawing the chair behind them turned every workstation
           // into a person sitting on the floor with a chair parked politely out of the way.
           if (seated) {
-            FUR.drawChair(ctx, x, y + 6, 'back', spinning ? Math.sin(t / 190) : FX.sway(t, m.seed) * 0.4);
+            const chair = (): void =>
+              FUR.drawChair(ctx, x, y + 6, 'back', spinning ? Math.sin(t / 190) : FX.sway(t, m.seed) * 0.4);
+            if (neon <= 0) chair();
+            else {
+              if (neon < 1) fade(ctx, 1 - neon, chair);
+              fade(ctx, neon, () => AR.drawPodSeat(ctx, x, y + 6, agent?.errored ? '#ff4d6a' : agent?.look.tint ?? PAL.acc));
+            }
           }
           if (input.selected === a.id) selectionRing(ctx, x, y);
         },
@@ -1715,3 +1800,13 @@ function boardOf(input: SceneInput): ENV.BoardState {
 
 /** Kept for the preview harness and for anything that needs the label font's metrics. */
 export { drawText, drawTextOutlined, textWidth };
+
+/** Runs `draw` at `alpha` of the current opacity. `alpha` 1 is a plain call — no state touched. */
+function fade(ctx: CanvasRenderingContext2D, alpha: number, draw: () => void): void {
+  if (alpha >= 1) return draw();
+  if (alpha <= 0) return;
+  const prev = ctx.globalAlpha;
+  ctx.globalAlpha = prev * alpha;
+  draw();
+  ctx.globalAlpha = prev;
+}

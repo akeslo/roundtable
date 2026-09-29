@@ -32,23 +32,25 @@ const BASELINE = join(__dirname, 'room.baseline.json');
  * first thing asserted below.
  */
 const painted = new Map<string, Uint8ClampedArray>();
-const pixelsOf = (night: number, seconds: number): Uint8ClampedArray => {
-  const key = `${night}:${seconds}`;
+const pixelsOf = (night: number, seconds: number, neon = 0): Uint8ClampedArray => {
+  const key = `${night}:${seconds}:${neon}`;
   const hit = painted.get(key);
   if (hit) return hit;
-  const px = paintRoom(night, seconds).data;
+  const px = paintRoom(night, seconds, neon).data;
   painted.set(key, px);
   return px;
 };
 
-const hashOf = (night: number, seconds: number): string =>
-  createHash('sha256').update(Buffer.from(pixelsOf(night, seconds))).digest('hex').slice(0, 16);
+const hashOf = (night: number, seconds: number, neon = 0): string =>
+  createHash('sha256').update(Buffer.from(pixelsOf(night, seconds, neon))).digest('hex').slice(0, 16);
 
 /** The three shots `scripts/room.ts` writes, by the name it writes them under. */
-const SHOTS: readonly { name: string; night: number; seconds: number }[] = [
+const SHOTS: readonly { name: string; night: number; seconds: number; neon?: number }[] = [
   { name: 'room-day', night: 0, seconds: 3 },
   { name: 'room-night', night: 1, seconds: 3 },
   { name: 'room-spawn', night: 0, seconds: 0.8 },
+  // The arcade arena: the whole room redrawn when the neon dial is all the way up.
+  { name: 'room-neon', night: 1, seconds: 4, neon: 1 },
 ];
 
 // Painting a dressed 480x270 office 188 times is a second or two of real work, and this file does
@@ -67,7 +69,7 @@ describe('the composed room', { timeout: 60_000 }, () => {
   it('matches the committed baseline', () => {
     const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, string>;
     const actual: Record<string, string> = {};
-    for (const s of SHOTS) actual[s.name] = hashOf(s.night, s.seconds);
+    for (const s of SHOTS) actual[s.name] = hashOf(s.night, s.seconds, s.neon ?? 0);
     expect(actual, 'the room changed — render it, LOOK at it, then `npm run room:bless`').toEqual(
       baseline,
     );

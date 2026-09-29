@@ -1,0 +1,634 @@
+/*
+ * The Neon Arcade layout. Only ever mounted under the neon theme, so it reads the neon tokens
+ * (`--accent` magenta, `--accent-2` cyan, `--ok` mint, `--err` coral) straight. Text is 12px or
+ * larger throughout; pixel-font text sits on --bg / --panel, where every token clears 4.5:1.
+ */
+.arcade {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(240px, 21vw, 300px) minmax(0, 1fr) clamp(270px, 24vw, 340px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top top top'
+    'log stage players'
+    'bottom bottom bottom';
+  gap: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  position: relative;
+}
+.arcade button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.arcade button:disabled {
+  cursor: default;
+}
+.arcade h2 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--accent-2);
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------- top bar */
+.arc-top {
+  grid-area: top;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.arc-logo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 2px solid var(--accent);
+  box-shadow: var(--glow-pink);
+  flex: none;
+}
+.arc-logo b {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--accent);
+}
+.arc-logo span {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.arc-stages {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.arc-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  max-width: 240px;
+  padding: 4px 10px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  text-align: left;
+}
+.arc-stage small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.arc-stage span {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+}
+.arc-stage.on {
+  border-color: var(--accent-2);
+  box-shadow: var(--glow-cyan);
+}
+.arc-stage.on span {
+  color: var(--ink);
+}
+.arc-live {
+  align-self: center;
+  flex: none;
+  padding: 6px 10px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--ok);
+  border: 2px solid var(--ok);
+  background: transparent;
+}
+.arc-live.replay {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.arc-live.off {
+  color: var(--err);
+  border-color: var(--err);
+}
+.arc-score {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  flex: none;
+  padding: 4px 10px;
+  border: 2px solid var(--accent-2);
+  background: var(--panel);
+}
+.arc-score small {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.arc-score b {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink);
+}
+.arc-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.arc-icons button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  font-size: 13px;
+}
+.arc-share {
+  flex: none;
+  padding: 0 18px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  background: var(--accent);
+  color: #0d0b1a !important;
+  border: none;
+  box-shadow: var(--glow-pink);
+}
+.arc-share:disabled {
+  background: var(--panel-3);
+  color: var(--ink-2) !important;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- panels */
+.arc-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--panel);
+  border: 2px solid var(--accent-2);
+  box-shadow: var(--glow-cyan);
+}
+.arc-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 6px;
+}
+.arc-hd small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.arc-note {
+  margin: 0 12px 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.arc-empty {
+  padding: 12px;
+  color: var(--ink-3);
+  list-style: none;
+}
+
+/* combat log */
+.arc-log {
+  grid-area: log;
+}
+.arc-chips {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px 8px;
+}
+.arc-chips button,
+.arc-log-foot button {
+  flex: 1;
+  padding: 4px 0;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+}
+.arc-chips button[aria-pressed='true'] {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+.arc-log-list {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arc-log-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.arc-log-card:disabled {
+  cursor: default;
+}
+.arc-log-card.ok {
+  border-color: var(--ok);
+}
+.arc-log-card.bad {
+  border-color: var(--accent);
+}
+.arc-log-card.err {
+  border-color: var(--err);
+}
+.arc-log-hd {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.arc-log-hd em {
+  font-style: normal;
+}
+.arc-log-card.ok .arc-log-hd em {
+  color: var(--ok);
+}
+.arc-log-card.bad .arc-log-hd em,
+.arc-log-card.err .arc-log-hd em {
+  color: var(--err);
+}
+.arc-log-body {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.arc-log-body .tag {
+  color: var(--accent-2);
+}
+.arc-log-body .verb {
+  color: var(--accent);
+}
+.arc-log-foot {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 2px solid var(--line);
+}
+
+/* ---------------------------------------------------------------- stage */
+.arc-center {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.arc-stagebox {
+  flex: 1 1 auto;
+  border: 2px solid var(--accent-2) !important;
+}
+.arc-float {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+.arc-float-chip {
+  pointer-events: auto;
+  padding: 6px 12px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--ink);
+  background: rgb(13 11 26 / 0.88);
+  border: 2px solid var(--accent-2);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arc-float-task {
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: rgb(13 11 26 / 0.85);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arc-drawer > .inspector {
+  top: 60px;
+  width: 300px;
+  max-height: calc(100% - 70px);
+}
+.arc-stations {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arc-station {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  font-size: 12px;
+  min-width: 0;
+}
+.arc-station .hd {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.arc-station .hd b {
+  color: var(--accent-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arc-station .hd em {
+  font-style: normal;
+  font-weight: 700;
+}
+.arc-station .cmd,
+.arc-station .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arc-station .sub {
+  color: var(--ink-3);
+}
+.arc-station.working {
+  border-color: var(--accent-2);
+}
+.arc-station.working .hd em {
+  color: var(--accent-2);
+}
+.arc-station.done {
+  border-color: var(--ok);
+}
+.arc-station.done .hd em {
+  color: var(--ok);
+}
+.arc-station.error {
+  border-color: var(--err);
+}
+.arc-station.error .hd em {
+  color: var(--err);
+}
+.arc-station.sel {
+  border-color: var(--accent);
+  box-shadow: var(--glow-pink);
+}
+
+/* ---------------------------------------------------------------- players */
+.arc-players {
+  grid-area: players;
+}
+.arc-online {
+  color: var(--ok) !important;
+  font-weight: 700;
+}
+.arc-player-list {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.arc-player {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--panel-2);
+  border: 2px solid var(--accent-2);
+  font-size: 12px;
+}
+.arc-player .hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.arc-player .hd b {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.arc-player .pill {
+  flex: none;
+  font-style: normal;
+  font-weight: 700;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  color: var(--accent-2);
+}
+.arc-player .role {
+  color: var(--ink-3);
+}
+.arc-player .meter,
+.arc-player .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.arc-player .meter b {
+  color: var(--ink);
+}
+.arc-player .bar {
+  display: block;
+  height: 6px;
+  background: var(--panel-3);
+}
+.arc-player .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent-2);
+}
+.arc-player.done {
+  border-color: var(--ok);
+}
+.arc-player.done .pill {
+  color: var(--ok);
+}
+.arc-player.done .bar i {
+  background: var(--ok);
+}
+.arc-player.waiting .pill {
+  color: var(--warn);
+}
+.arc-player.error {
+  border-color: var(--err);
+}
+.arc-player.error .pill {
+  color: var(--err);
+}
+.arc-player.sel {
+  border-color: var(--accent);
+  box-shadow: var(--glow-pink);
+}
+.arc-player.sel .bar i {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- bottom */
+.arc-bottom {
+  grid-area: bottom;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'hd transport'
+    'bar transport'
+    'tl tl';
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  box-shadow: var(--glow-pink);
+  min-width: 0;
+}
+.arc-prog-hd {
+  grid-area: hd;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.arc-prog-hd h2 {
+  color: var(--accent);
+}
+.arc-prog-hd .pct {
+  font-weight: 700;
+  color: var(--ok);
+}
+.arc-prog-hd .elapsed {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.arc-prog-hd .elapsed b {
+  color: var(--accent-2);
+}
+.arc-prog-bar {
+  grid-area: bar;
+  height: 8px;
+  background: var(--panel-3);
+}
+.arc-prog-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.arc-transport {
+  grid-area: transport;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.arc-transport button {
+  min-width: 36px;
+  height: 34px;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  font-size: 13px;
+}
+.arc-transport button.play {
+  background: var(--accent);
+  color: #0d0b1a;
+  border-color: var(--accent);
+  font-weight: 700;
+  padding: 0 10px;
+}
+.arc-transport button:disabled {
+  opacity: 0.55;
+}
+.arc-timeline {
+  grid-area: tl;
+  min-width: 0;
+}
+.arc-timeline .timeline {
+  grid-area: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 2px 0 0;
+}
+
+/* ---------------------------------------------------------------- feed drawer */
+.arc-feed {
+  position: absolute;
+  z-index: 60;
+  top: 70px;
+  bottom: 8px;
+  left: 8px;
+  width: min(560px, calc(100% - 16px));
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 2px solid var(--accent-2);
+  box-shadow: var(--shadow-3);
+}
+.arc-feed-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- narrower windows */
+@media (max-width: 1360px) {
+  .arc-logo span {
+    display: none;
+  }
+  .arc-logo b {
+    font-size: 13px;
+  }
+  .arc-stage {
+    max-width: 170px;
+  }
+}
