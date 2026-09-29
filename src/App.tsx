@@ -16,6 +16,10 @@ import { PixelOffice, useOffice } from './office/PixelOffice';
 import { PIX } from './office/pixel/art';
 import { initialState, roster as rosterOf, turnCount, workingAgents } from './store';
 import { OfflineNote } from './ui/OfflineNote';
+// Neon theme faces, bundled by Vite: the app makes no outbound requests, so no font CDN.
+import '@fontsource/press-start-2p/400.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
 import { useTheme } from './theme';
 import { AgentsTab } from './ui/AgentsTab';
 import { boardText, clashingNames, clip, clockSec, hasChosenName, sessionAbout, sessionName, shortId } from './ui/format';

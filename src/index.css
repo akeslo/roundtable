@@ -2877,3 +2877,159 @@ kbd {
     padding: 3px 10px;
   }
 }
+
+
+/* ===================================================== neon arcade ==== */
+/*
+ * The neon theme dressed as an arcade cabinet ("Neon Arcade" concept). Scoped entirely to
+ * `[data-theme='neon']`: day and night never see any of it. Press Start 2P for display text,
+ * JetBrains Mono for everything read at length; both bundled locally.
+ */
+:root[data-theme='neon'] {
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-ui: 'JetBrains Mono', ui-monospace, monospace;
+  --font-pixel: 'Press Start 2P', 'JetBrains Mono', monospace;
+  --mint: #5cf2a8;
+  --pink: #ff5cb4;
+  --glow-cyan: 0 0 10px rgb(40 231 255 / 0.28);
+  --glow-pink: 0 0 12px rgb(255 92 180 / 0.4);
+}
+:root[data-theme='neon'] .panel {
+  border: 2px solid var(--accent-2);
+  box-shadow: var(--glow-cyan);
+}
+/* Display type: brand, headings, kickers, hi-score numbers, verdict chips. */
+:root[data-theme='neon'] .wordmark,
+:root[data-theme='neon'] .rail-hd,
+:root[data-theme='neon'] .section-hd,
+:root[data-theme='neon'] .chat-k,
+:root[data-theme='neon'] .tl-head,
+:root[data-theme='neon'] .help-hd,
+:root[data-theme='neon'] .guide-hd,
+:root[data-theme='neon'] .stat b,
+:root[data-theme='neon'] .chips-verdict .chip {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+:root[data-theme='neon'] .wordmark {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgb(255 92 180 / 0.55);
+  letter-spacing: 0.08em;
+}
+:root[data-theme='neon'] .rail-hd,
+:root[data-theme='neon'] .section-hd,
+:root[data-theme='neon'] .tl-head {
+  color: var(--accent-2);
+  letter-spacing: 0.08em;
+}
+/* Hi-score readouts in the top bar. */
+:root[data-theme='neon'] .stat {
+  padding: 2px 8px;
+  border: 2px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+}
+:root[data-theme='neon'] .stat .k {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+:root[data-theme='neon'] .stat b {
+  color: var(--mint);
+  text-shadow: 0 0 6px rgb(92 242 168 / 0.5);
+}
+/* Roster rows as player cards, token bar as an HP bar. */
+:root[data-theme='neon'] .arow {
+  border: 2px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel-2);
+  margin-bottom: 4px;
+}
+:root[data-theme='neon'] .arow:hover {
+  border-color: var(--accent-2);
+  box-shadow: var(--glow-cyan);
+}
+:root[data-theme='neon'] .arow.on {
+  border-color: var(--accent);
+  box-shadow: var(--glow-pink);
+}
+:root[data-theme='neon'] .tokbar {
+  width: 48px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--bg);
+  outline: 1px solid var(--line);
+}
+:root[data-theme='neon'] .tokbar i {
+  background: linear-gradient(to right, var(--accent-2), var(--mint));
+  box-shadow: 0 0 6px rgb(40 231 255 / 0.6);
+}
+/* Feed entries as combat-log cards. */
+:root[data-theme='neon'] .msg-card {
+  border: 2px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel-2);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+:root[data-theme='neon'] .msg-head .who {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:root[data-theme='neon'] .msg-card:has(.chip--ok) {
+  border-color: var(--ok);
+  box-shadow: 0 0 10px rgb(92 242 168 / 0.3);
+}
+:root[data-theme='neon'] .msg-card:has(.chip--refuted) {
+  border-color: var(--err);
+  box-shadow: 0 0 10px rgb(255 107 125 / 0.3);
+}
+:root[data-theme='neon'] .chip--ok {
+  border: 2px solid var(--ok);
+}
+:root[data-theme='neon'] .chip--refuted {
+  border: 2px solid var(--err);
+}
+/* Primary actions: magenta fill, dark text (6.24:1). */
+:root[data-theme='neon'] .share-primary,
+:root[data-theme='neon'] .btn.primary {
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  color: var(--bg);
+  box-shadow: var(--glow-pink);
+}
+/* Timeline in the magenta -> cyan run. */
+:root[data-theme='neon'] .tl-plot {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(to right, var(--accent), var(--accent-2)) 1;
+}
+/* CRT scanlines and vignette over the room, never in the way of a click. */
+:root[data-theme='neon'] .stage {
+  position: relative;
+}
+:root[data-theme='neon'] .stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45) 100%);
+  animation: neon-flicker 6s steps(2) infinite;
+}
+@keyframes neon-flicker {
+  50% {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='neon'] .stage::after {
+    animation: none;
+  }
+}
