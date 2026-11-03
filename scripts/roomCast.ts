@@ -138,7 +138,7 @@ export const ghosts: Ghost[] = Array.from({ length: 23 }, (_, i) => ({
  * The scene comes back because the ceiling strip is drawn from it — it holds the *eased* night
  * level, and a strip lit for a different instant than the room it sits on has a seam across it.
  */
-function run(night: number, seconds: number): { ctx: SoftCtx; scene: Scene } {
+function run(night: number, seconds: number, neon = 0): { ctx: SoftCtx; scene: Scene } {
   const ctx = new SoftCtx(480, 270);
   const scene = new Scene();
   const step = 16;
@@ -152,6 +152,7 @@ function run(night: number, seconds: number): { ctx: SoftCtx; scene: Scene } {
       selected: null,
       ghosts,
       night,
+      neon,
       spend: 0.62,
       dt: step,
     });
@@ -159,8 +160,8 @@ function run(night: number, seconds: number): { ctx: SoftCtx; scene: Scene } {
   return { ctx, scene };
 }
 
-export function paintRoom(night: number, seconds: number): SoftCtx {
-  return run(night, seconds).ctx;
+export function paintRoom(night: number, seconds: number, neon = 0): SoftCtx {
+  return run(night, seconds, neon).ctx;
 }
 
 /**

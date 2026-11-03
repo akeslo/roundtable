@@ -16,6 +16,10 @@ import { PixelOffice, useOffice } from './office/PixelOffice';
 import { PIX } from './office/pixel/art';
 import { initialState, roster as rosterOf, turnCount, workingAgents } from './store';
 import { OfflineNote } from './ui/OfflineNote';
+// Neon theme faces, bundled by Vite: the app makes no outbound requests, so no font CDN.
+import '@fontsource/press-start-2p/400.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
 import { useTheme } from './theme';
 import { AgentsTab } from './ui/AgentsTab';
 import { boardText, clashingNames, clip, clockSec, hasChosenName, sessionAbout, sessionName, shortId } from './ui/format';
@@ -29,6 +33,8 @@ import { SHARE_KEY, ShareDialog } from './ui/ShareDialog';
 import { useEvLog } from './ui/evlog';
 import { Timeline } from './ui/Timeline';
 import { TopBar } from './ui/TopBar';
+import { Arcade } from './ui/arcade/Arcade';
+import { layoutFor } from './ui/arcade/model';
 import { ToolsTab } from './ui/ToolsTab';
 import { useRtStream, WS_URL, type EvSink, type RtSession } from './ws';
 
@@ -280,6 +286,8 @@ export default function App() {
   const [seekTs, setSeekTs] = useState<number | null>(null);
   /** The roundtable's filter: only what the agents said to each other. */
   const [crossTalk, setCrossTalk] = useState(false);
+  /** The arcade layout's full-feed drawer (the classic shell's dock does this job there). */
+  const [arcFeed, setArcFeed] = useState(false);
 
   const theme = useTheme();
   const now = useNow(5000);
@@ -447,6 +455,7 @@ export default function App() {
 
   /** The whiteboard is what the session *is*, so clicking it opens the session's own feed. */
   const openSession = useCallback(() => {
+    setArcFeed(true);
     setTab('chat');
     setDockOpen(true);
     setSelected(null);
@@ -455,6 +464,7 @@ export default function App() {
 
   /** The roundtable is where agents answer each other, so clicking it shows only that. */
   const filterCrossTalk = useCallback(() => {
+    setArcFeed(true);
     setTab('chat');
     setDockOpen(true);
     setCrossTalk((on) => !on);
@@ -484,6 +494,7 @@ export default function App() {
       { id: 'theme', label: `Theme: ${theme.choice} → next`, hint: 'T', run: theme.cycle },
       { id: 'theme-day', label: 'Theme: day', run: () => theme.set('day') },
       { id: 'theme-night', label: 'Theme: night', run: () => theme.set('night') },
+      { id: 'theme-neon', label: 'Theme: neon', run: () => theme.set('neon') },
       { id: 'theme-auto', label: 'Theme: follow the system', run: () => theme.set('auto') },
       { id: 'help', label: 'Help: what am I looking at', hint: '?', run: () => setHelpOpen(true) },
       { id: 'guide', label: 'Help: show the room guide again', run: showGuide },
@@ -525,7 +536,7 @@ export default function App() {
     t: theme.cycle,
     b: () => setDockOpen((v) => !v),
     '?': () => { setHelpOpen(true); setPaletteOpen(false); setShareOpen(false); },
-    '1': () => { setTab('chat'); setDockOpen(true); },
+    '1': () => { setTab('chat'); setDockOpen(true); setArcFeed(true); },
     '2': () => { setTab('agents'); setDockOpen(true); },
     '3': () => { setTab('tools'); setDockOpen(true); },
     [SHARE_KEY]: () => { if (shareWhyNot === null) openShare(); },
@@ -544,6 +555,107 @@ export default function App() {
       else setSelected(null);
     },
   });
+
+  const overlays = (
+    <>
+      {paletteOpen && <Palette commands={commands} onClose={() => setPaletteOpen(false)} />}
+      {helpOpen && <Help onClose={() => setHelpOpen(false)} onGuide={showGuide} />}
+      {shareOpen && sessionId !== null && (
+        <ShareDialog
+          // A dialog belongs to the session it was opened on. Keyed, a switch behind it starts a
+          // new one, instead of labelling the old session's render with the new session's name.
+          key={sessionId}
+          sessionId={sessionId}
+          sessionName={current ? sessionName(current) : `session ${shortId(sessionId)}`}
+          events={() => evlog.events(sessionId)}
+          missing={droppedHere + evlog.lost(sessionId)}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
+    </>
+  );
+
+  /*
+   * The neon theme gets its own layout (the "Neon Arcade" mockup), fed from exactly the same state,
+   * selection and seek as the classic shell below; the dialogs are shared. Day, night and auto
+   * never reach this branch.
+   */
+  if (layoutFor(theme.choice) === 'arcade') {
+    return (
+      <>
+        <Arcade
+          state={state}
+          sessions={sessions}
+          sessionId={sessionId}
+          onPick={pickSession}
+          connected={connected}
+          replaying={sessionId !== null && replaying[sessionId] === true}
+          seekTs={seekTs}
+          onSeek={setSeekTs}
+          onResumeLive={resumeLive}
+          now={now}
+          rows={rows}
+          selected={selected}
+          onSelect={select}
+          theme={theme}
+          onOpenPalette={() => { setPaletteOpen(true); setHelpOpen(false); setShareOpen(false); }}
+          onOpenHelp={() => { setHelpOpen(true); setPaletteOpen(false); setShareOpen(false); }}
+          onShare={openShare}
+          shareWhyNot={shareWhyNot}
+          turns={turns}
+          dropped={droppedHere}
+          board={board}
+          feedOpen={arcFeed}
+          onFeedOpen={setArcFeed}
+          guide={guideOpen && sessionId !== null ? <Guide onClose={closeGuide} /> : null}
+          inspector={inspector && selected && state.agents[selected] ? (
+            <Inspector state={state} agentId={selected} now={now} onClose={() => setSelected(null)} />
+          ) : null}
+          feed={
+            <>
+              {!connected && title !== null && <OfflineNote url={WS_URL} />}
+              {title === null ? (
+                <Nothing connected={connected} sessions={sessions.length} root={root} />
+              ) : (
+                <FeedPanel
+                  key={sessionId ?? ''}
+                  state={state}
+                  title={title}
+                  live={connected}
+                  truncatedDropped={droppedHere}
+                  notice={sessionId ? notices[sessionId] : undefined}
+                  focusAgent={selected}
+                  seekTs={seekTs}
+                  crossTalk={crossTalk}
+                  onCrossTalk={setCrossTalk}
+                />
+              )}
+            </>
+          }
+          room={
+            <PixelOffice
+              office={office}
+              sessionId={sessionId}
+              agents={state.agents}
+              task={board}
+              turns={turns}
+              selected={selected}
+              onSelect={select}
+              insetLeft={0}
+              onFrameCols={setFrameCols}
+              night={1}
+              neon={1}
+              cost={state.cost}
+              replayAt={seekTs}
+              onOpenSession={openSession}
+              onFilterCrossTalk={filterCrossTalk}
+            />
+          }
+        />
+        {overlays}
+      </>
+    );
+  }
 
   return (
     // A sheet brings the dock's row back while it is open: with the dock hidden a phone's stage is
@@ -686,6 +798,7 @@ export default function App() {
           // The room re-lights itself rather than swapping a stylesheet: the same office after
           // hours, lit by its desk lamps instead of by its windows.
           night={theme.resolved === 'dark' ? 1 : 0}
+          neon={theme.choice === 'neon' ? 1 : 0}
           cost={state.cost}
           // Clicking the activity strip scrubs the *room*, not only the feed. The office is
           // deterministic by construction, so seeking rebuilds the moment rather than approximating
@@ -791,20 +904,7 @@ export default function App() {
         }}
       />
 
-      {paletteOpen && <Palette commands={commands} onClose={() => setPaletteOpen(false)} />}
-      {helpOpen && <Help onClose={() => setHelpOpen(false)} onGuide={showGuide} />}
-      {shareOpen && sessionId !== null && (
-        <ShareDialog
-          // A dialog belongs to the session it was opened on. Keyed, a switch behind it starts a
-          // new one, instead of labelling the old session's render with the new session's name.
-          key={sessionId}
-          sessionId={sessionId}
-          sessionName={current ? sessionName(current) : `session ${shortId(sessionId)}`}
-          events={() => evlog.events(sessionId)}
-          missing={droppedHere + evlog.lost(sessionId)}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
+      {overlays}
     </div>
   );
 }

@@ -74,7 +74,7 @@
 }
 .share-format span {
   padding: 6px 18px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .share-hd {
@@ -83,7 +83,7 @@
   gap: 10px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--ink);
   min-width: 0;
@@ -162,7 +162,7 @@
 }
 .share-doing {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -174,7 +174,7 @@
   flex-wrap: wrap;
   gap: 2px 0;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -200,7 +200,7 @@
 .share-seg legend {
   padding: 0;
   margin-bottom: 5px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -233,7 +233,7 @@
 .share-seg span {
   padding: 5px 11px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
   white-space: nowrap;
   transition:
@@ -288,12 +288,12 @@
 }
 .share-bare b {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink);
 }
 .share-bare small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--ink-2);
 }
@@ -301,13 +301,13 @@
 /* --- notes --- */
 
 .share-note {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--ink-2);
 }
 .share-note code {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink);
 }
 /* The warning is printed in the status colour on its own wash, which is the pairing `index.css`
@@ -339,11 +339,11 @@
 }
 .share .btn {
   padding: 6px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .share .btn.icon {
   padding: 4px 7px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 /* Three classes deep because `index.css` is bundled after this file, and its `.btn` and
    `.btn:hover` would otherwise win on source order and paint Download like every other button. */
@@ -366,7 +366,7 @@
   cursor: not-allowed;
 }
 .share-copied {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--warn);
 }
 .share-caption {
@@ -377,7 +377,7 @@
   background: var(--panel-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   text-overflow: ellipsis;
 }
 /* A text field's ring is its border, as the feed's search box has it. */
@@ -388,7 +388,7 @@
 }
 .share-local {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 

@@ -233,7 +233,7 @@ export const Inspector = memo(function Inspector({ state, agentId, now, onClose,
       {last && (
         <>
           <div className="section-hd">LAST MESSAGE</div>
-          <div style={{ color: 'var(--ink-2)', fontSize: 10, lineHeight: 1.6 }}>
+          <div style={{ color: 'var(--ink-2)', fontSize: 12, lineHeight: 1.6 }}>
             {clip(oneLine(last.text), EXCERPT)}
           </div>
         </>
